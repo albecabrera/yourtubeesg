@@ -1,0 +1,878 @@
+<!DOCTYPE html><html lang="de"><head>
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YourTube ESG — Kanal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=Inter+Tight:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  /* dark palette — warm near-black paper, white headings, gray body */
+  --paper:#14120f;
+  --paper-2:#1c1914;
+  --paper-3:#252017;
+  --ink:#ffffff;           /* headings / strong text */
+  --ink-2:#c9c3b5;         /* light gray body */
+  --ink-mute:#8a8372;      /* muted captions */
+  --line:#ffffff1a;
+  --line-strong:#ffffff33;
+  --accent:oklch(58% 0.22 25);     /* red accent */
+  --accent-2:oklch(65% 0.14 235);
+  --good:oklch(65% 0.13 150);
+  --chip:#2a251c;
+  --chip-active:#ffffff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink-2);font-family:"Inter Tight",sans-serif;font-size:14.5px;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:#fff}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(900px 600px at 100% -10%, #221d15 0%, transparent 55%),
+    radial-gradient(900px 600px at -10% 110%, #1f1a12 0%, transparent 55%),
+    var(--paper);
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+  background-image:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 3px);
+  mix-blend-mode:screen;opacity:.4;
+}
+h1,h2,h3,h4,h5,h6{color:#ffffff}
+p,span,div,a,li,td,th,label{color:inherit}
+.app{position:relative;z-index:2;display:grid;grid-template-rows:auto 1fr;min-height:100vh}
+
+/* ========== TOP BAR ========== */
+.topbar{
+  display:grid;
+  grid-template-columns:260px 1fr auto;
+  align-items:center;
+  gap:28px;
+  padding:14px 28px;
+  border-bottom:1.5px solid var(--ink);
+  background:var(--paper);
+  position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:14px}
+.burger{
+  width:36px;height:36px;display:grid;place-items:center;
+  border:1px solid var(--line-strong);background:transparent;cursor:pointer;
+  border-radius:15px;
+}
+.burger:hover{background:var(--paper-2)}
+.burger span{display:block;width:16px;height:1.5px;background:var(--ink);position:relative}
+.burger span::before,.burger span::after{content:"";position:absolute;left:0;width:16px;height:1.5px;background:var(--ink)}
+.burger span::before{top:-5px}.burger span::after{top:5px}
+
+.logo{
+  font-family:"Fraunces",serif;font-weight:500;font-size:26px;letter-spacing:-.02em;
+  display:flex;align-items:baseline;gap:2px;
+}
+.logo em{font-style:italic;color:var(--accent)}
+.logo .tag{
+  font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.2em;
+  padding:2px 6px;background:var(--ink);color:var(--paper);margin-left:8px;font-weight:500;
+}
+
+/* search */
+.search{
+  display:flex;align-items:center;gap:10px;
+  max-width:680px;margin:0 auto;width:100%;border-radius:15px;overflow:hidden;
+  border:1.5px solid var(--line-strong);background:var(--paper-2);
+  padding:0 4px 0 16px;height:44px;
+}
+.search:focus-within{border-color:var(--accent)}
+.search input{
+  flex:1;border:0;background:transparent;outline:none;
+  font-family:"Fraunces",serif;font-style:italic;font-size:16px;color:var(--ink);
+}
+.search input::placeholder{color:var(--ink-mute)}
+.search button{
+  border:0;background:var(--accent);color:#fff;height:36px;padding:0 16px;
+  font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;border-radius:15px;
+}
+.search button:hover{background:var(--accent)}
+.search .mic{background:transparent;color:var(--ink);border-left:1px solid var(--line-strong);padding:0 12px;cursor:pointer;height:36px;display:grid;place-items:center}
+.search .mic:hover{color:var(--accent)}
+
+/* right cluster */
+.rightcluster{display:flex;align-items:center;gap:14px}
+.rightcluster .btn{
+  font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  padding:8px 14px;border:1px solid var(--ink);background:transparent;cursor:pointer;color:var(--ink);border-radius:15px;
+}
+.rightcluster .btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rightcluster .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.rightcluster .btn.primary:hover{background:#fff;color:var(--paper);border-color:#fff}
+.icon-btn{
+  width:38px;height:38px;border:1px solid var(--line-strong);background:transparent;cursor:pointer;
+  display:grid;place-items:center;position:relative;color:var(--ink);border-radius:15px;
+}
+.icon-btn:hover{background:var(--paper-2)}
+.icon-btn .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--accent);border-radius:50%}
+
+/* profile */
+.profile-wrap{position:relative}
+.profile-btn{
+  width:40px;height:40px;border:1.5px solid var(--ink);padding:0;background:transparent;cursor:pointer;
+  overflow:hidden;border-radius:50%;
+}
+.profile-btn img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(.08) contrast(1.02)}
+.profile-btn:hover{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--accent)}
+.profile-menu{
+  position:absolute;top:54px;right:0;width:300px;background:var(--paper);border:1.5px solid var(--ink);
+  box-shadow:8px 8px 0 var(--ink);z-index:50;border-radius:15px;overflow:hidden;
+  transform:translateY(-6px);opacity:0;pointer-events:none;transition:.18s ease;
+}
+.profile-menu.open{transform:translateY(0);opacity:1;pointer-events:auto}
+.pm-head{display:flex;gap:12px;padding:16px;border-bottom:1px solid var(--line-strong)}
+.pm-head img{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--ink);object-fit:cover}
+.pm-head .n{font-family:"Fraunces",serif;font-size:18px;font-weight:500}
+.pm-head .h{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-mute);letter-spacing:.04em}
+.pm-list{padding:6px 0}
+.pm-list a{
+  display:flex;align-items:center;gap:12px;padding:10px 16px;color:var(--ink);text-decoration:none;font-size:14px;
+}
+.pm-list a:hover{background:var(--paper-2);color:var(--accent)}
+.pm-list a .ic{width:16px;height:16px;display:grid;place-items:center;color:var(--ink-mute)}
+.pm-list .sep{height:1px;background:var(--line);margin:6px 0}
+.pm-list .kbd{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-mute)}
+
+/* ========== MAIN ========== */
+.main{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 71px)}
+@media (max-width:960px){.main{grid-template-columns:1fr}.sidebar{display:none}}
+
+/* SIDEBAR */
+.sidebar{
+  border-right:1.5px solid var(--ink);padding:22px 0;overflow-y:auto;
+  position:sticky;top:71px;height:calc(100vh - 71px);background:var(--paper);
+}
+.side-section{padding:0 22px 18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.side-section:last-child{border-bottom:none}
+.side-label{
+  font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-mute);margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.side-label::before{content:"";width:10px;height:1px;background:var(--accent);display:inline-block}
+.side-link{
+  display:flex;align-items:center;gap:12px;padding:8px 0;color:var(--ink-2);text-decoration:none;font-size:14px;cursor:pointer;
+  font-family:"Inter Tight",sans-serif;font-weight:500;
+}
+.side-link:hover{color:var(--accent)}
+.side-link .ic{width:18px;display:grid;place-items:center;color:var(--ink-mute)}
+.side-link:hover .ic{color:var(--accent)}
+.side-link .num{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-mute)}
+.side-link.with-avatar{gap:10px}
+.side-link .av{width:24px;height:24px;border-radius:50%;background:var(--paper-3);display:grid;place-items:center;font-family:"Fraunces",serif;font-size:11px;color:var(--ink);border:1px solid var(--line-strong);overflow:hidden}
+.side-link .av.dot-new::after{content:"";width:6px;height:6px;background:var(--accent);border-radius:50%;position:absolute;margin-left:-8px;margin-top:-8px}
+.side-link.more{color:var(--accent);font-style:italic;font-family:"Fraunces",serif}
+
+/* ========== CONTENT ========== */
+.content{overflow:hidden}
+
+/* banner */
+.banner{
+  position:relative;height:200px;margin:0;overflow:hidden;
+  border-bottom:1.5px solid var(--ink);
+  background:
+    linear-gradient(90deg, #1a1814 0%, #241d16 60%, #2e2417 100%);
+}
+.banner::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    repeating-linear-gradient(0deg, #ffffff08 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(90deg, #ffffff08 0 1px, transparent 1px 22px);
+}
+.banner::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse at 75% 50%, oklch(62% 0.19 35 / .35) 0%, transparent 60%);
+}
+.banner-inner{
+  position:relative;height:100%;display:grid;grid-template-columns:1.4fr 1fr;gap:20px;
+  max-width:1280px;margin:0 auto;padding:0 40px;align-items:center;
+}
+.banner-title{
+  font-family:"Fraunces",serif;font-weight:500;font-size:68px;line-height:.9;letter-spacing:-.02em;
+  color:#f3ede1;
+}
+.banner-title em{font-style:italic;color:oklch(70% 0.22 25)}
+.banner-sub{
+  font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:oklch(75% 0.08 60);margin-top:14px;display:flex;gap:18px;flex-wrap:wrap;
+}
+.banner-sub span::before{content:"·";margin-right:18px;color:oklch(75% 0.08 60 / .5)}
+.banner-sub span:first-child::before{content:""}
+.banner-mark{
+  justify-self:end;font-family:"Fraunces",serif;font-style:italic;font-size:140px;line-height:1;
+  color:#f3ede14d;letter-spacing:-.04em;user-select:none;
+}
+
+/* channel header */
+.channel{max-width:1280px;margin:0 auto;padding:34px 40px 0;display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:start}
+.ch-avatar{
+  width:148px;height:148px;border-radius:50%;border:1.5px solid var(--ink);
+  background:#2a251c;overflow:hidden;position:relative;
+  display:grid;place-items:center;
+  box-shadow:6px 6px 0 var(--accent);
+}
+.ch-avatar-img{width:100%;height:100%;object-fit:cover;display:block;filter:contrast(1.02)}
+.ch-avatar .ph{
+  position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(45deg, #15130f1f 0 6px, transparent 6px 12px);
+}
+.ch-avatar .mono{position:relative;z-index:2;background:var(--paper);padding:6px 12px;border:1px solid var(--ink);font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.1em}
+.ch-info h1{
+  font-family:"Fraunces",serif;font-weight:500;font-size:48px;line-height:1;margin:4px 0 10px;letter-spacing:-.01em;
+}
+.ch-info h1 em{font-style:italic;color:var(--accent)}
+.ch-info .verified{display:inline-flex;align-items:center;gap:6px;margin-left:6px;font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-mute);letter-spacing:.12em;text-transform:uppercase}
+.ch-handle{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink-mute);letter-spacing:.04em;margin-bottom:10px}
+.ch-handle b{color:var(--ink);font-weight:600}
+.ch-desc{font-family:"Fraunces",serif;font-style:italic;font-size:18px;max-width:60ch;color:var(--ink-2);margin-bottom:14px}
+.ch-desc .more{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--accent);cursor:pointer;text-transform:uppercase;letter-spacing:.12em;margin-left:8px}
+.ch-links{display:flex;gap:14px;align-items:center;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink-mute);margin-bottom:18px}
+.ch-links a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+.ch-links a:hover{color:var(--accent);border-color:var(--accent)}
+.ch-cta{display:flex;gap:10px;flex-wrap:wrap}
+.cta{
+  font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  padding:10px 18px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;color:var(--ink);
+  display:inline-flex;align-items:center;gap:8px;border-radius:15px;
+}
+.cta:hover{background:#fff;color:var(--paper)}
+.cta.solid{background:#fff;color:var(--paper)}
+.cta.solid:hover{background:var(--accent);border-color:var(--accent)}
+.cta.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.cta.accent:hover{background:#fff;color:var(--paper);border-color:#fff}
+
+/* ========== PRIMARY NAV (custom items) ========== */
+.primary-nav{
+  max-width:1280px;margin:30px auto 0;padding:0 40px;
+  border-bottom:1.5px solid var(--ink);
+  display:flex;align-items:stretch;gap:0;overflow-x:auto;
+}
+.pnav-item{
+  position:relative;
+  padding:14px 2px;margin-right:28px;
+  font-family:"Fraunces",serif;font-size:20px;font-weight:500;letter-spacing:-.01em;
+  color:var(--ink-2);cursor:pointer;background:transparent;border:0;
+  white-space:nowrap;transition:color .15s;
+}
+.pnav-item .en{
+  display:block;font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--ink-mute);margin-bottom:2px;font-weight:500;
+}
+.pnav-item:hover{color:var(--accent)}
+.pnav-item:hover .en{color:var(--accent)}
+.pnav-item::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1.5px;height:3px;background:transparent;
+  transition:background .2s;
+}
+.pnav-item.active{color:var(--ink)}
+.pnav-item.active::after{background:var(--accent)}
+.pnav-item.active .en{color:var(--accent)}
+
+.pnav-search{margin-left:auto;align-self:center;padding:10px;color:var(--ink-mute);background:transparent;border:0;cursor:pointer}
+.pnav-search:hover{color:var(--accent)}
+
+/* ========== SECTIONS ========== */
+.sec{max-width:1280px;margin:0 auto;padding:28px 40px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px;border-bottom:1px solid var(--line-strong);padding-bottom:10px}
+.sec-head h2{
+  font-family:"Fraunces",serif;font-weight:500;font-size:32px;margin:0;letter-spacing:-.01em;
+}
+.sec-head h2 em{font-style:italic;color:var(--accent)}
+.sec-head .meta{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-mute);letter-spacing:.1em;text-transform:uppercase}
+
+/* Members row */
+.members{display:flex;align-items:center;gap:18px;padding:18px 0 8px;flex-wrap:wrap}
+.members .text{font-family:"Fraunces",serif;font-style:italic;font-size:17px;color:var(--ink-2);max-width:38ch}
+.members .text b{font-style:normal;font-family:"Inter Tight";font-weight:600;color:var(--ink)}
+.members .row{display:flex;margin-left:auto;align-items:center}
+.members .row .chip{
+  width:42px;height:42px;border-radius:50%;border:2px solid var(--paper);margin-left:-10px;
+  background:var(--paper-3);position:relative;overflow:hidden;
+  display:grid;place-items:center;font-family:"Fraunces",serif;font-size:16px;color:var(--ink);
+}
+.members .row .chip.c1{background:oklch(68% 0.1 55)}
+.members .row .chip.c2{background:oklch(62% 0.12 150)}
+.members .row .chip.c3{background:oklch(55% 0.14 260)}
+.members .row .chip.c4{background:oklch(60% 0.12 320)}
+.members .row .chip.c5{background:oklch(58% 0.12 25)}
+.members .row .chip.c6{background:oklch(50% 0.08 240);color:#fff}
+.members .join{margin-left:18px;background:transparent;border:1.5px solid var(--accent);color:var(--accent);font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;border-radius:15px;text-transform:uppercase;padding:8px 16px;cursor:pointer}
+.members .join:hover{background:var(--accent);color:#fff}
+
+/* Video carousel */
+.carousel{position:relative}
+.carousel-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media (max-width:1100px){.carousel-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:820px){.carousel-grid{grid-template-columns:repeat(2,1fr)}}
+
+.video-card{background:transparent;cursor:pointer;transition:transform .18s}
+.video-card:hover{transform:translateY(-3px)}
+.thumb{
+  position:relative;aspect-ratio:16/10;border:1.5px solid var(--ink);overflow:hidden;
+  background:#15130f;border-radius:15px;
+}
+.thumb .bg{position:absolute;inset:0;display:grid;place-items:center;color:#f3ede1;
+  font-family:"Fraunces",serif;font-weight:600;font-size:36px;line-height:.92;letter-spacing:-.02em;text-align:center;padding:18px;text-wrap:balance;
+}
+.thumb .bg .cap{display:block;font-family:"JetBrains Mono",monospace;font-weight:500;font-size:10px;letter-spacing:.22em;margin-bottom:10px;opacity:.75}.thumb .stripes{position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,#ffffff08 0 6px,transparent 6px 12px);pointer-events:none}
+.thumb .badge{
+  position:absolute;left:10px;top:10px;background:var(--accent);color:#fff;
+  font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+  padding:3px 7px;
+}
+.thumb .time{
+  position:absolute;right:8px;bottom:8px;background:#0a0907d9;color:#f3ede1;
+  font-family:"JetBrains Mono",monospace;font-size:10.5px;padding:2px 6px;letter-spacing:.04em;
+}
+/* thumbnail color variants */
+.t-a .bg{background:linear-gradient(135deg,#1a1510 0%,#3a2a18 100%)}
+.t-b .bg{background:linear-gradient(135deg,#0f1a1a 0%,#152e2b 100%)}
+.t-c .bg{background:linear-gradient(135deg,#1a1020 0%,#2e1638 100%)}
+.t-d .bg{background:linear-gradient(135deg,#101820 0%,#1a2a3a 100%)}
+.t-e .bg{background:linear-gradient(135deg,#201010 0%,#3a1818 100%)}
+.t-f .bg{background:linear-gradient(135deg,#1e1e10 0%,#3a3418 100%)}
+.t-g .bg{background:linear-gradient(135deg,#101a12 0%,#182e1c 100%)}
+.t-h .bg{background:linear-gradient(135deg,#15111a 0%,#2e2038 100%)}
+
+.vc-body{display:flex;gap:10px;padding:12px 2px 0}
+.vc-avatar{width:32px;height:32px;border-radius:50%;border:1px solid var(--ink);flex-shrink:0;overflow:hidden;background:var(--paper-3);display:grid;place-items:center;font-family:"Fraunces",serif;font-size:13px}
+.vc-text{flex:1;min-width:0}
+.vc-title{font-family:"Fraunces",serif;font-weight:500;font-size:14.5px;line-height:1.3;margin:0 0 6px;letter-spacing:-.003em;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+.vc-meta{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-mute);letter-spacing:.02em;line-height:1.5}
+.vc-meta .by{color:var(--ink)}
+.vc-menu{background:transparent;border:0;cursor:pointer;color:var(--ink-mute);padding:2px 4px;align-self:flex-start}
+.vc-menu:hover{color:var(--accent)}
+
+.carousel .nav{
+  position:absolute;top:0;bottom:0;width:36px;display:grid;place-items:center;background:var(--paper-2);
+  border:1.5px solid var(--line-strong);cursor:pointer;z-index:4;color:#fff;border-radius:15px;
+}
+.carousel .nav:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.carousel .nav.prev{left:-18px;transform:translateX(-100%)}
+.carousel .nav.next{right:-18px}
+@media (max-width:900px){.carousel .nav{display:none}}
+
+/* Section-view headers (when other nav tabs clicked) */
+.view-wrap{display:none;max-width:1280px;margin:0 auto;padding:42px 40px 80px}
+.view-wrap.active{display:block}
+.view-wrap h2{font-family:"Fraunces",serif;font-weight:500;font-size:56px;letter-spacing:-.02em;margin:0 0 6px}
+.view-wrap h2 em{font-style:italic;color:var(--accent)}
+.view-wrap .lede{font-family:"Fraunces",serif;font-style:italic;font-size:20px;color:var(--ink-2);max-width:56ch;margin-bottom:28px}
+.topic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media (max-width:900px){.topic-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.topic-grid{grid-template-columns:1fr}}
+.topic-card{
+  border:1.5px solid var(--ink);padding:22px 22px 18px;background:#faf6ec;
+  cursor:pointer;transition:.18s;position:relative;overflow:hidden;border-radius:15px;
+}
+.topic-card:hover{background:var(--paper-3);border-color:var(--accent);transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--accent)}
+.topic-card .n{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.2em;color:var(--ink-mute);margin-bottom:14px;text-transform:uppercase}
+.topic-card:hover .n{color:var(--accent)}
+.topic-card h3{font-family:"Fraunces",serif;font-weight:500;font-size:30px;letter-spacing:-.01em;margin:0 0 10px}
+.topic-card h3 em{font-style:italic;color:var(--accent)}
+.topic-card p{font-family:"Fraunces",serif;font-style:italic;font-size:15px;color:var(--ink-2);margin:0 0 12px;line-height:1.45}
+.topic-card:hover p{color:var(--ink-2)}
+.topic-card .count{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-mute);display:flex;justify-content:space-between;padding-top:10px;border-top:1px dotted var(--line-strong)}
+.topic-card:hover .count{color:var(--ink-2);border-color:var(--line-strong)}
+
+/* Shorts strip */
+.shorts-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:8px}
+@media (max-width:960px){.shorts-strip{grid-template-columns:repeat(3,1fr)}}
+.short{aspect-ratio:9/16;border:1.5px solid var(--ink);position:relative;overflow:hidden;cursor:pointer;border-radius:15px}
+.short .bg{position:absolute;inset:0;color:#f3ede1;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;
+  font-family:"Fraunces",serif;font-size:14px;line-height:1.15;text-wrap:balance}
+.short .stripes{position:absolute;inset:0;background:repeating-linear-gradient(45deg,#ffffff08 0 5px,transparent 5px 10px);pointer-events:none}
+.short:hover{transform:translateY(-2px);transition:.15s}
+.s-a .bg{background:linear-gradient(160deg,#2a1a10,#4a2a18)}
+.s-b .bg{background:linear-gradient(160deg,#101a20,#183040)}
+.s-c .bg{background:linear-gradient(160deg,#1a101a,#301838)}
+.s-d .bg{background:linear-gradient(160deg,#1a1a10,#383418)}
+.s-e .bg{background:linear-gradient(160deg,#101a12,#183a1c)}
+.s-f .bg{background:linear-gradient(160deg,#1a1010,#3a1818)}
+
+footer{
+  max-width:1280px;margin:60px auto 0;padding:40px;border-top:1.5px solid var(--ink);
+  display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;
+}
+footer .sig{font-family:"Fraunces",serif;font-style:italic;font-size:34px;letter-spacing:-.01em;color:var(--ink)}
+footer .meta{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-mute);letter-spacing:.06em;text-align:right;line-height:1.8}
+
+/* scrollbar */
+.sidebar::-webkit-scrollbar,.primary-nav::-webkit-scrollbar{width:6px;height:6px}
+.sidebar::-webkit-scrollbar-thumb,.primary-nav::-webkit-scrollbar-thumb{background:var(--line-strong)}
+
+</style>
+</head>
+<body data-cc-id="cc-1" style="cursor: crosshair; background-color: rgb(0, 0, 0);">
+<div class="app">
+
+  <!-- ========================= TOP BAR ========================= -->
+  <header class="topbar">
+    <div class="brand">
+      <button class="burger" aria-label="menu"><span></span></button>
+      <div class="logo">Your<em>Tube</em><span class="tag">ESG</span></div>
+    </div>
+
+    <form class="search" onsubmit="event.preventDefault()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input type="text" placeholder="suchen — videos, kanäle, themen…">
+      <button class="mic" type="button" aria-label="voice search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
+      </button>
+      <button type="submit">Suchen</button>
+    </form>
+
+    <div class="rightcluster">
+      <button class="btn primary">＋ Erstellen</button>
+      <button class="icon-btn" aria-label="notifications">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10 21a2 2 0 0 0 4 0"></path></svg>
+        <span class="dot"></span>
+      </button>
+
+      <div class="profile-wrap">
+        <button class="profile-btn" id="profileBtn" aria-label="profile menu">
+          <img src="assets/perfil.png" alt="mi perfil">
+        </button>
+        <div class="profile-menu" id="profileMenu">
+          <div class="pm-head">
+            <img src="assets/perfil.png" alt="">
+            <div>
+              <div class="n">Mein Kanal</div>
+              <div class="h">@yourtube.esg · verwalten</div>
+            </div>
+          </div>
+          <div class="pm-list">
+            <a href="#"><span class="ic">◐</span>Kanal ansehen<span class="kbd">⌘K</span></a>
+            <a href="#"><span class="ic">▣</span>YourTube Studio</a>
+            <a href="#"><span class="ic">◎</span>Konto wechseln</a>
+            <div class="sep"></div>
+            <a href="#"><span class="ic">✦</span>Darstellung: Warm</a>
+            <a href="#"><span class="ic">⚙</span>Einstellungen</a>
+            <a href="#"><span class="ic">?</span>Hilfe &amp; Feedback</a>
+            <div class="sep"></div>
+            <a href="#" style="color:var(--accent)"><span class="ic">⎋</span>Abmelden</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="main">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <div class="side-section">
+        <a class="side-link" data-side="start"><span class="ic">⌂</span>Start</a>
+        <a class="side-link" data-side="shorts"><span class="ic">✦</span>Shorts</a>
+        <a class="side-link" data-side="subscriptions"><span class="ic">▷</span>Abos <span class="num">128</span></a>
+      </div>
+
+      <div class="side-section">
+        <div class="side-label">Abonnements</div>
+        <a class="side-link with-avatar"><span class="av" style="background:oklch(65% 0.15 35);color:#fff">9</span>9to5Mac<span class="num">●</span></a>
+        <a class="side-link with-avatar"><span class="av" style="background:oklch(55% 0.12 150);color:#fff">c</span>a Cup of Creative</a>
+        <a class="side-link with-avatar"><span class="av" style="background:oklch(50% 0.14 260);color:#fff">A</span>Abenteuer Selbst…<span class="num">●</span></a>
+        <a class="side-link with-avatar"><span class="av" style="background:oklch(60% 0.14 320);color:#fff">Z</span>Alex Ziskind</a>
+        <a class="side-link with-avatar"><span class="av" style="background:oklch(52% 0.13 40);color:#fff">Á</span>Álvaro Guardeño — Fi…</a>
+        <a class="side-link with-avatar"><span class="av" style="background:oklch(58% 0.14 15);color:#fff">a</span>Amigoscode</a>
+        <a class="side-link with-avatar"><span class="av" style="background:oklch(48% 0.14 220);color:#fff">A</span>Aptofunk | Waite…</a>
+        <a class="side-link more">Mehr anzeigen ↓</a>
+      </div>
+
+      <div class="side-section">
+        <div class="side-label">Bibliothek</div>
+        <a class="side-link"><span class="ic">↻</span>Verlauf</a>
+        <a class="side-link"><span class="ic">≡</span>Playlists</a>
+        <a class="side-link"><span class="ic">◷</span>Später ansehen</a>
+        <a class="side-link"><span class="ic">♥</span>„Gefällt mir"-Videos</a>
+        <a class="side-link"><span class="ic">▶</span>Meine Videos</a>
+        <a class="side-link"><span class="ic">↓</span>Downloads</a>
+      </div>
+
+      <div class="side-section">
+        <div class="side-label">Entdecken</div>
+        <a class="side-link"><span class="ic">♪</span>Musik</a>
+        <a class="side-link"><span class="ic">✦</span>Filme &amp; Serien</a>
+        <a class="side-link"><span class="ic">●</span>Live</a>
+        <a class="side-link"><span class="ic">⚡</span>Trending</a>
+      </div>
+
+      <div class="side-section">
+        <div class="side-label">Mehr von YourTube</div>
+        <a class="side-link"><span class="ic" style="color:var(--accent)">◆</span>YourTube Premium</a>
+        <a class="side-link"><span class="ic" style="color:var(--accent)">♪</span>YourTube Music</a>
+        <a class="side-link"><span class="ic" style="color:var(--accent)">◯</span>YourTube Kids</a>
+      </div>
+    </aside>
+
+    <!-- ================= CONTENT ================= -->
+    <main class="content">
+
+      <!-- banner removed -->
+
+      <!-- channel header -->
+      <section class="channel">
+        <div class="ch-avatar">
+          <img src="assets/perfil.png" alt="Cabrera avatar" class="ch-avatar-img" />
+        </div>
+        <div class="ch-info">
+          <h1>Cabrera
+            <span class="verified">✓ verifiziert</span>
+          </h1>
+          <div class="ch-handle">
+            <b>@cabrera</b> &nbsp;·&nbsp; 871 K Abonnenten &nbsp;·&nbsp; 956 Videos
+          </div>
+          <div class="ch-desc">
+            Mit diesen Videos wirst du in der Lage sein, besser zu lernen und zu üben. In diesem Kanal wirst du finden
+            <span class="more">…mehr</span>
+          </div>
+          <div class="ch-links">
+            <a href="#">alberto.cabrera@esg.nrw.schule</a>
+            <span>
+</span>
+          </div>
+          <div class="ch-cta">
+            <button class="cta solid">Abonniert ▾</button>
+            <button class="cta accent">＋ Beitreten</button>
+            <button class="cta">Gemeinschaft</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== PRIMARY NAV (the six custom items) ========== -->
+      <nav class="primary-nav" id="primaryNav">
+        <button class="pnav-item active" data-view="start">
+          <span class="en">01 · Home</span>Start
+        </button>
+        <button class="pnav-item" data-view="shorts">
+          <span class="en">02 · Kurz</span>Shorts
+        </button>
+        <button class="pnav-item" data-view="videos">
+          <span class="en">03 · Long-form</span>Videos
+        </button>
+        <button class="pnav-item" data-view="informatik">
+          <span class="en">04 · Topic</span>Informatik
+        </button>
+        <button class="pnav-item" data-view="sport">
+          <span class="en">05 · Topic</span>Sport
+        </button>
+        <button class="pnav-item" data-view="spanisch">
+          <span class="en">06 · Topic</span>Spanisch
+        </button>
+        <button class="pnav-search" aria-label="filter" title="filter">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        </button>
+      </nav>
+
+      <!-- ================ VIEW · START ================ -->
+      <div class="view-wrap active" data-view-pane="start">
+
+        <!-- members -->
+        <section class="sec" style="padding-top:26px;padding-bottom:8px">
+          <div class="sec-head"><h2>Unsere <em>Mitglieder</em></h2><span class="meta">128 aktiv · diese Woche beigetreten</span></div>
+          <div class="members">
+            <div class="text">Danke an alle Kanal-Mitglieder! <b>+128</b> danke für eure Unterstützung.</div>
+            <div class="row">
+              <div class="chip c1">M</div><div class="chip c2">A</div><div class="chip c3">R</div>
+              <div class="chip c4">J</div><div class="chip c5">L</div><div class="chip c6">N</div>
+            </div>
+            <button class="join">＋ Beitreten</button>
+          </div>
+        </section>
+
+        <!-- para ti -->
+        <section class="sec">
+          <div class="sec-head"><h2>Für <em>dich</em></h2><span class="meta">personalisiert · vor 5 Min aktualisiert</span></div>
+          <div class="carousel">
+            <button class="nav prev" aria-label="prev">‹</button>
+            <div class="carousel-grid">
+
+              <article class="video-card t-a">
+                <div class="thumb"><div class="bg"><span class="cap">Gratis-Kurs · mit Zertifikat</span>Entwicklung<br>mit <em style="color:oklch(70% 0.22 25)">IA</em></div><div class="stripes"></div><span class="badge">Nuevo</span><span class="time">1:20:02</span></div>
+                <div class="vc-body">
+                  <div class="vc-avatar">m</div>
+                  <div class="vc-text">
+                    <h3 class="vc-title">Curso de Entwicklung con Inteligencia Artificial 2026: De cero a producción</h3>
+                    <div class="vc-meta"><span class="by">Cabrera</span> · 49 K Aufrufe · vor 10 Tagen</div>
+                  </div>
+                  <button class="vc-menu">⋮</button>
+                </div>
+              </article>
+
+              <article class="video-card t-b">
+                <div class="thumb"><div class="bg"><span class="cap">Workshop · von Null</span>Obsidian</div><div class="stripes"></div><span class="time">1:08:14</span></div>
+                <div class="vc-body">
+                  <div class="vc-avatar">m</div>
+                  <div class="vc-text">
+                    <h3 class="vc-title">Workshop de Obsidian desde cero: Tus ideas, apuntes y proyectos en un solo lugar</h3>
+                    <div class="vc-meta"><span class="by">Cabrera</span> · 67 K Aufrufe · vor 2 Wochen</div>
+                  </div>
+                  <button class="vc-menu">⋮</button>
+                </div>
+              </article>
+
+              <article class="video-card t-c">
+                <div class="thumb"><div class="bg"><span class="cap">Gratis-Kurs · Tag 1</span>Entwicklung<br>mit <em style="color:oklch(70% 0.22 25)">IA</em></div><div class="stripes"></div><span class="badge">Tag 1</span><span class="time">1:34:16</span></div>
+                <div class="vc-body">
+                  <div class="vc-avatar">m</div>
+                  <div class="vc-text">
+                    <h3 class="vc-title">Curso de Entwicklung con IA 2026 · Día 1 — Aprende a usar la IA como un programador profesional</h3>
+                    <div class="vc-meta"><span class="by">Cabrera</span> · 478 K Aufrufe · vor 1 Monat</div>
+                  </div>
+                  <button class="vc-menu">⋮</button>
+                </div>
+              </article>
+
+              <article class="video-card t-d">
+                <div class="thumb"><div class="bg"><span class="cap">Tool · Review</span>Antigravity</div><div class="stripes"></div><span class="time">18:42</span></div>
+                <div class="vc-body">
+                  <div class="vc-avatar">m</div>
+                  <div class="vc-text">
+                    <h3 class="vc-title">Antigravity: der neue Code-Editor, den du ausprobieren solltest</h3>
+                    <div class="vc-meta"><span class="by">Cabrera</span> · 52 K Aufrufe · vor 3 Tagen</div>
+                  </div>
+                  <button class="vc-menu">⋮</button>
+                </div>
+              </article>
+
+            </div>
+            <button class="nav next" aria-label="next">›</button>
+          </div>
+        </section>
+
+        <!-- videos -->
+        <section class="sec">
+          <div class="sec-head"><h2><em>Videos</em></h2><span class="meta">zuletzt hochgeladen</span></div>
+          <div class="carousel">
+            <button class="nav prev" aria-label="prev">‹</button>
+            <div class="carousel-grid">
+
+              <article class="video-card t-e">
+                <div class="thumb"><div class="bg"><span class="cap">Roadmap</span>Fast<br>ab- <em style="color:oklch(70% 0.22 25)">gebrochen</em></div><div class="stripes"></div><span class="time">14:41</span></div>
+                <div class="vc-body">
+                  <div class="vc-avatar">m</div>
+                  <div class="vc-text">
+                    <h3 class="vc-title">Mein erstes Jahr als Entwickler war…</h3>
+                    <div class="vc-meta"><span class="by">Cabrera</span> · 26 K Aufrufe · vor 1 Monat</div>
+                  </div>
+                  <button class="vc-menu">⋮</button>
+                </div>
+              </article>
+
+              <article class="video-card t-f">
+                <div class="thumb"><div class="bg"><span class="cap">Karriere · 2026</span>Roadmap<br><em style="color:oklch(70% 0.22 25)">2026</em></div><div class="stripes"></div><span class="time">11:58</span></div>
+                <div class="vc-body">
+                  <div class="vc-avatar">m</div>
+                  <div class="vc-text">
+                    <h3 class="vc-title">Der Weg, den jeder Junior-Entwickler gehen sollte…</h3>
+                    <div class="vc-meta"><span class="by">Cabrera</span> · 172 K Aufrufe · vor 2 Monaten</div>
+                  </div>
+                  <button class="vc-menu">⋮</button>
+                </div>
+              </article>
+
+              <article class="video-card t-g">
+                <div class="thumb"><div class="bg"><span class="cap">Meinung</span>Nicht<br>deine <em style="color:oklch(70% 0.22 25)">Schuld</em></div><div class="stripes"></div><span class="time">13:30</span></div>
+                <div class="vc-body">
+                  <div class="vc-avatar">m</div>
+                  <div class="vc-text">
+                    <h3 class="vc-title">Wenn du denkst, du taugst nicht als Entwickler — sieh dir das an</h3>
+                    <div class="vc-meta"><span class="by">Cabrera</span> · 67 K Aufrufe · vor 2 Monaten</div>
+                  </div>
+                  <button class="vc-menu">⋮</button>
+                </div>
+              </article>
+
+              <article class="video-card t-h">
+                <div class="thumb"><div class="bg"><span class="cap">Markt · Analyse</span>Das ruiniert<br><em style="color:oklch(70% 0.22 25)">dich</em></div><div class="stripes"></div><span class="time">15:02</span></div>
+                <div class="vc-body">
+                  <div class="vc-avatar">m</div>
+                  <div class="vc-text">
+                    <h3 class="vc-title">Unternehmen suchen längst nicht mehr nur Entwickler (und niemand sagt es dir)</h3>
+                    <div class="vc-meta"><span class="by">Cabrera</span> · 45 K Aufrufe · vor 3 Monaten</div>
+                  </div>
+                  <button class="vc-menu">⋮</button>
+                </div>
+              </article>
+
+            </div>
+            <button class="nav next" aria-label="next">›</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================ VIEW · SHORTS ================ -->
+      <div class="view-wrap" data-view-pane="shorts">
+        <h2>Im <em>Kürze</em>.</h2>
+        <p class="lede">Vertikal, schnell, direkt. Sechzig Sekunden oder weniger — Ideen in ihrer dichtesten Form.</p>
+        <div class="shorts-strip">
+          <div class="short s-a"><div class="stripes"></div><div class="bg">KI in 60 s · schnelle Tipps</div></div>
+          <div class="short s-b"><div class="stripes"></div><div class="bg">Karriere: Junior → Senior</div></div>
+          <div class="short s-c"><div class="stripes"></div><div class="bg">VS Code: Tastenkürzel</div></div>
+          <div class="short s-d"><div class="stripes"></div><div class="bg">Tech-Interview: 3 Regeln</div></div>
+          <div class="short s-e"><div class="stripes"></div><div class="bg">Git in 45 Sekunden</div></div>
+          <div class="short s-f"><div class="stripes"></div><div class="bg">Rust oder Go? Entscheide jetzt</div></div>
+        </div>
+      </div>
+
+      <!-- ================ VIEW · VIDEOS ================ -->
+      <div class="view-wrap" data-view-pane="videos">
+        <h2>Alle <em>Videos</em>.</h2>
+        <p class="lede">Langform — Kurse, Live-Streams, Vorträge. Nach Veröffentlichungsdatum geordnet.</p>
+        <div class="carousel-grid">
+          <article class="video-card t-a"><div class="thumb"><div class="bg"><span class="cap">Gratis-Kurs</span>Entwicklung<br>mit <em style="color:oklch(70% 0.22 25)">IA</em></div><div class="stripes"></div><span class="time">1:20:02</span></div><div class="vc-body"><div class="vc-avatar">m</div><div class="vc-text"><h3 class="vc-title">Curso de Entwicklung con IA 2026</h3><div class="vc-meta"><span class="by">Cabrera</span> · 49 K · vor 10 Tagen</div></div></div></article>
+          <article class="video-card t-b"><div class="thumb"><div class="bg"><span class="cap">Workshop</span>Obsidian</div><div class="stripes"></div><span class="time">1:08:14</span></div><div class="vc-body"><div class="vc-avatar">m</div><div class="vc-text"><h3 class="vc-title">Workshop de Obsidian desde cero</h3><div class="vc-meta"><span class="by">Cabrera</span> · 67 K · vor 2 Wochen</div></div></div></article>
+          <article class="video-card t-c"><div class="thumb"><div class="bg"><span class="cap">Kurs · Tag 1</span>IA Tag 1</div><div class="stripes"></div><span class="time">1:34:16</span></div><div class="vc-body"><div class="vc-avatar">m</div><div class="vc-text"><h3 class="vc-title">Curso de Entwicklung con IA · Día 1</h3><div class="vc-meta"><span class="by">Cabrera</span> · 478 K · vor 1 Monat</div></div></div></article>
+          <article class="video-card t-e"><div class="thumb"><div class="bg"><span class="cap">Roadmap</span>Roadmap <em style="color:oklch(70% 0.22 25)">2026</em></div><div class="stripes"></div><span class="time">11:58</span></div><div class="vc-body"><div class="vc-avatar">m</div><div class="vc-text"><h3 class="vc-title">Der Weg, den jeder Junior gehen sollte</h3><div class="vc-meta"><span class="by">Cabrera</span> · 172 K · vor 2 Monaten</div></div></div></article>
+        </div>
+      </div>
+
+      <!-- ================ VIEW · INFORMATIK ================ -->
+      <div class="view-wrap" data-view-pane="informatik">
+        <h2>Informatik <em>—</em> Schule &amp; coden</h2>
+        <p class="lede">Grundlagen, Paradigmen, Datenstrukturen. Alles, was ein Entwickler wissen sollte — auch wenn sich das Framework morgen ändert.</p>
+        <div class="carousel-grid">
+          <article class="video-card t-a"><div class="thumb"><div class="bg"><span class="cap">Reihe · 01</span>Algorithmen<br><em style="color:oklch(70% 0.22 25)">&amp; Daten</em></div><div class="stripes"></div><span class="time">14 videos</span></div><div class="vc-body"><div class="vc-avatar">C</div><div class="vc-text"><h3 class="vc-title">Algorithmen &amp; Datenstrukturen</h3><div class="vc-meta"><span class="by">Cabrera</span> · 14 Folgen · aktualisiert</div></div><button class="vc-menu">⋮</button></div></article>
+          <article class="video-card t-b"><div class="thumb"><div class="bg"><span class="cap">Reihe · 02</span>Paradigmen</div><div class="stripes"></div><span class="time">09 videos</span></div><div class="vc-body"><div class="vc-avatar">C</div><div class="vc-text"><h3 class="vc-title">Paradigmen der Programmierung</h3><div class="vc-meta"><span class="by">Cabrera</span> · 9 Folgen</div></div><button class="vc-menu">⋮</button></div></article>
+          <article class="video-card t-c"><div class="thumb"><div class="bg"><span class="cap">Reihe · 03</span>Systems<br><em style="color:oklch(70% 0.22 25)">low-level</em></div><div class="stripes"></div><span class="time">12 videos</span></div><div class="vc-body"><div class="vc-avatar">C</div><div class="vc-text"><h3 class="vc-title">Systeme &amp; hardwarenahes Programmieren</h3><div class="vc-meta"><span class="by">Cabrera</span> · 12 Folgen</div></div><button class="vc-menu">⋮</button></div></article>
+          <article class="video-card t-d"><div class="thumb"><div class="bg"><span class="cap">Reihe · 04</span>KI &amp;<br><em style="color:oklch(70% 0.22 25)">ML</em></div><div class="stripes"></div><span class="time">22 videos</span></div><div class="vc-body"><div class="vc-avatar">C</div><div class="vc-text"><h3 class="vc-title">KI &amp; Machine Learning</h3><div class="vc-meta"><span class="by">Cabrera</span> · 22 Folgen</div></div><button class="vc-menu">⋮</button></div></article>
+          <article class="video-card t-e"><div class="thumb"><div class="bg"><span class="cap">Reihe · 05</span>Web<br><em style="color:oklch(70% 0.22 25)">modern</em></div><div class="stripes"></div><span class="time">18 videos</span></div><div class="vc-body"><div class="vc-avatar">C</div><div class="vc-text"><h3 class="vc-title">Moderne Web-Entwicklung</h3><div class="vc-meta"><span class="by">Cabrera</span> · 18 Folgen</div></div><button class="vc-menu">⋮</button></div></article>
+          <article class="video-card t-f"><div class="thumb"><div class="bg"><span class="cap">Reihe · 06</span>DevOps</div><div class="stripes"></div><span class="time">11 videos</span></div><div class="vc-body"><div class="vc-avatar">C</div><div class="vc-text"><h3 class="vc-title">DevOps für Menschen</h3><div class="vc-meta"><span class="by">Cabrera</span> · 11 Folgen</div></div><button class="vc-menu">⋮</button></div></article>
+        </div>
+      </div>
+
+      <!-- ================ VIEW · SPORT ================ -->
+      <div class="view-wrap" data-view-pane="sport">
+        <h2>Sport <em>—</em> Körper &amp; Geist</h2>
+        <p class="lede">Kurze Videos über Beweglichkeit, Kraft und Erholung. Weil acht Stunden sitzen beim Programmieren einen Preis haben.</p>
+        <div class="carousel-grid">
+          <article class="video-card t-g"><div class="thumb"><div class="bg"><span class="cap">Reihe · 01</span>Mobilität<br><em style="color:oklch(70% 0.22 25)">am Tisch</em></div><div class="stripes"></div><span class="time">08 videos</span></div><div class="vc-body"><div class="vc-avatar">C</div><div class="vc-text"><h3 class="vc-title">Mobilität am Schreibtisch</h3><div class="vc-meta"><span class="by">Cabrera</span> · 8 Folgen</div></div><button class="vc-menu">⋮</button></div></article>
+          <article class="video-card t-h"><div class="thumb"><div class="bg"><span class="cap">Reihe · 02</span>Kraft<br><em style="color:oklch(70% 0.22 25)">&amp; Ausdauer</em></div><div class="stripes"></div><span class="time">15 videos</span></div><div class="vc-body"><div class="vc-avatar">C</div><div class="vc-text"><h3 class="vc-title">Kraft &amp; Ausdauer</h3><div class="vc-meta"><span class="by">Cabrera</span> · 15 Folgen</div></div><button class="vc-menu">⋮</button></div></article>
+          <article class="video-card t-a"><div class="thumb"><div class="bg"><span class="cap">Reihe · 03</span>Laufen<br>&amp; Rad</div><div class="stripes"></div><span class="time">06 videos</span></div><div class="vc-body"><div class="vc-avatar">C</div><div class="vc-text"><h3 class="vc-title">Laufen &amp; Radfahren</h3><div class="vc-meta"><span class="by">Cabrera</span> · 6 Folgen</div></div><button class="vc-menu">⋮</button></div></article>
+        </div>
+      </div>
+
+      <!-- ================ VIEW · SPANISCH ================ -->
+      <div class="view-wrap" data-view-pane="spanisch">
+        <h2>Spanisch <em>—</em> die Sprache leben</h2>
+        <p class="lede">Vom technischen Vokabular bis zum echten Gespräch. Eine Sprache lernen bedeutet mehr als unregelmäßige Verben auswendig lernen.</p>
+        <div class="carousel-grid">
+          <article class="video-card t-b"><div class="thumb"><div class="bg"><span class="cap">Niveau · A1 — A2</span>Erste<br><em style="color:oklch(70% 0.22 25)">Wörter</em></div><div class="stripes"></div><span class="time">20 videos</span></div><div class="vc-body"><div class="vc-avatar">C</div><div class="vc-text"><h3 class="vc-title">Erste Wörter auf Spanisch</h3><div class="vc-meta"><span class="by">Cabrera</span> · 20 Folgen · Anfänger</div></div><button class="vc-menu">⋮</button></div></article>
+          <article class="video-card t-c"><div class="thumb"><div class="bg"><span class="cap">Niveau · B1 — B2</span>Alltags-<br>gespräch</div><div class="stripes"></div><span class="time">24 videos</span></div><div class="vc-body"><div class="vc-avatar">C</div><div class="vc-text"><h3 class="vc-title">Alltagsgespräche auf Spanisch</h3><div class="vc-meta"><span class="by">Cabrera</span> · 24 Folgen</div></div><button class="vc-menu">⋮</button></div></article>
+          <article class="video-card t-d"><div class="thumb"><div class="bg"><span class="cap">Niveau · C1+</span>Nuancen<br><em style="color:oklch(70% 0.22 25)">&amp; Idiome</em></div><div class="stripes"></div><span class="time">17 videos</span></div><div class="vc-body"><div class="vc-avatar">C</div><div class="vc-text"><h3 class="vc-title">Nuancen &amp; Redewendungen</h3><div class="vc-meta"><span class="by">Cabrera</span> · 17 Folgen</div></div><button class="vc-menu">⋮</button></div></article>
+          <article class="video-card t-e"><div class="thumb"><div class="bg"><span class="cap">Tech · speziell</span>Spanisch<br>für <em style="color:oklch(70% 0.22 25)">devs</em></div><div class="stripes"></div><span class="time">09 videos</span></div><div class="vc-body"><div class="vc-avatar">C</div><div class="vc-text"><h3 class="vc-title">Spanisch für Entwickler</h3><div class="vc-meta"><span class="by">Cabrera</span> · 9 Folgen</div></div><button class="vc-menu">⋮</button></div></article>
+        </div>
+      </div>
+
+<footer>
+        <div class="sig">— end of feed.</div>
+        <div class="meta">YourTube ESG · Kanal v1.0<br>Kuratiert · nicht algorithmisch<br>2026</div>
+      </footer>
+
+    </main>
+  </div>
+</div>
+
+<script>
+// --- profile dropdown ---
+const pBtn  = document.getElementById('profileBtn');
+const pMenu = document.getElementById('profileMenu');
+pBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  pMenu.classList.toggle('open');
+});
+document.addEventListener('click', (e) => {
+  if (!pMenu.contains(e.target) && !pBtn.contains(e.target)) pMenu.classList.remove('open');
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pMenu.classList.remove('open'); });
+
+// --- primary nav (Start, Shorts, Videos, Informatik, Sport, Spanisch) ---
+const navItems = document.querySelectorAll('.pnav-item');
+const panes    = document.querySelectorAll('[data-view-pane]');
+navItems.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const v = btn.dataset.view;
+    navItems.forEach(b => b.classList.toggle('active', b === btn));
+    panes.forEach(p => p.classList.toggle('active', p.dataset.viewPane === v));
+    // smooth reveal
+    const active = document.querySelector(`[data-view-pane="${v}"]`);
+    if (active) {
+      active.animate(
+        [{opacity:0, transform:'translateY(6px)'},{opacity:1, transform:'translateY(0)'}],
+        {duration:260, easing:'cubic-bezier(.2,.7,.2,1)'}
+      );
+    }
+    // persist
+    try { localStorage.setItem('yt-esg-view', v); } catch(e){}
+  });
+});
+// restore last view
+try {
+  const saved = localStorage.getItem('yt-esg-view');
+  if (saved) {
+    const btn = document.querySelector(`.pnav-item[data-view="${saved}"]`);
+    if (btn) btn.click();
+  }
+} catch(e){}
+
+// --- sidebar click states ---
+document.querySelectorAll('.sidebar .side-link').forEach(l => {
+  l.addEventListener('click', () => {
+    document.querySelectorAll('.sidebar .side-link').forEach(x => x.style.color = '');
+    l.style.color = 'var(--accent)';
+  });
+});
+
+// --- carousel scroll (prev/next) ---
+document.querySelectorAll('.carousel').forEach(car => {
+  const grid = car.querySelector('.carousel-grid');
+  const prev = car.querySelector('.nav.prev');
+  const next = car.querySelector('.nav.next');
+  if (!grid || !prev || !next) return;
+  // lightweight: animate a 1-card shift
+  let offset = 0;
+  const step = () => grid.clientWidth / 4 + 18;
+  prev?.addEventListener('click', () => {
+    offset = Math.min(0, offset + step());
+    grid.style.transition = 'transform .3s cubic-bezier(.2,.7,.2,1)';
+    grid.style.transform = `translateX(${offset}px)`;
+  });
+  next?.addEventListener('click', () => {
+    const max = -(grid.scrollWidth - grid.clientWidth);
+    offset = Math.max(max, offset - step());
+    grid.style.transition = 'transform .3s cubic-bezier(.2,.7,.2,1)';
+    grid.style.transform = `translateX(${offset}px)`;
+  });
+});
+
+// --- video card hover subtle tilt (desktop) ---
+document.querySelectorAll('.video-card').forEach(card => {
+  card.addEventListener('click', (e) => {
+    if (e.target.closest('.vc-menu')) return;
+    card.animate(
+      [{transform:'translateY(-3px) scale(1)'},{transform:'translateY(-3px) scale(.985)'},{transform:'translateY(-3px) scale(1)'}],
+      {duration:220}
+    );
+  });
+});
+
+// --- search Cmd/Ctrl+K ---
+const searchInput = document.querySelector('.search input');
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    searchInput.focus();
+  }
+});
+</script>
+
+
+</body></html>
